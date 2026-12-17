@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>LuharSensi — Account</title>
+<style>
+*{box-sizing:border-box}body{margin:0;min-height:100vh;font-family:Inter,system-ui,Arial,sans-serif;background:#08090d;color:#f4f6fb}
+body:before{content:"";position:fixed;inset:0;background:radial-gradient(circle at 20% 0%,#25345a33,transparent 35%),radial-gradient(circle at 90% 20%,#00e5ff12,transparent 30%);pointer-events:none}
+.container{width:min(520px,92%);margin:auto;position:relative}.nav{display:flex;justify-content:space-between;align-items:center;padding:22px 0}.logo{font-size:22px;font-weight:900;text-decoration:none;color:#fff}.logo span{color:#00e5ff}.nav a:last-child{color:#9da7b8;text-decoration:none;font-size:14px}
+.card{background:#11141b;border:1px solid #ffffff10;border-radius:22px;padding:26px;box-shadow:0 20px 60px #0008;margin:50px 0}.eyebrow{color:#00e5ff;font-size:12px;font-weight:800;letter-spacing:1px}h1{font-size:34px;margin:12px 0}p{color:#9da7b8;line-height:1.6}.tabs{display:flex;gap:8px;margin:22px 0}.tabs button{flex:1;padding:12px;border:1px solid #ffffff15;background:#0a0c11;color:#aeb8c9;border-radius:10px;cursor:pointer}.tabs button.active{border-color:#00e5ff;color:#fff;background:#00e5ff12}.field{margin:15px 0}.field label{display:block;color:#aeb7c7;font-size:13px;margin-bottom:8px}.field input{width:100%;padding:14px;background:#0a0c11;border:1px solid #ffffff15;border-radius:12px;color:#fff;font-size:15px;outline:none}.field input:focus{border-color:#00e5ff66}.submit{width:100%;border:0;border-radius:12px;padding:15px;margin-top:12px;background:#00e5ff;color:#001016;font-size:15px;font-weight:900;cursor:pointer}.message{min-height:24px;margin-top:14px;font-size:13px;color:#ff9b9b}.hint{font-size:12px;color:#778397}.signed{display:none}.signed button{padding:13px 18px;border:1px solid #ffffff18;background:#ffffff08;color:#fff;border-radius:10px;cursor:pointer}.footer{text-align:center;color:#657083;font-size:12px;padding:15px 0 35px}
+</style>
+</head>
+<body><div class="container">
+<nav class="nav"><a class="logo" href="index.html">LUHAR<span>SENSI</span></a><a href="index.html">← Home</a></nav>
+<section class="card" id="authCard">
+<div class="eyebrow">LUHARSENSI ACCOUNT</div><h1>Welcome, gamer.</h1><p>Create an account or sign in to use the AI phone analyzer and gaming assistant.</p>
+<div class="tabs"><button id="loginTab" class="active" type="button">Sign in</button><button id="registerTab" type="button">Create account</button></div>
+<form id="authForm">
+<div class="field"><label for="username">USERNAME</label><input id="username" name="username" minlength="3" maxlength="24" pattern="[A-Za-z0-9_]{3,24}" autocomplete="username" required placeholder="e.g. luhargamer"></div>
+<div class="field"><label for="password">PASSWORD</label><input id="password" name="password" type="password" minlength="10" maxlength="72" autocomplete="current-password" required placeholder="At least 10 characters"></div>
+<p class="hint" id="passwordHint">Use at least 10 characters. Never reuse a password from another account.</p>
+<button class="submit" id="submitBtn" type="submit">SIGN IN</button>
+</form><div class="message" id="message" role="status"></div>
+</section>
+<section class="card signed" id="signedCard"><div class="eyebrow">ACCOUNT ACTIVE</div><h1 id="welcome"></h1><p>You are signed in. You can now use the LuharSensi AI tools.</p><button id="logoutBtn" type="button">Sign out</button></section>
+<div class="footer">© 2026 LuharSensi</div></div>
+<script>
+const form=document.getElementById('authForm'),message=document.getElementById('message'),loginTab=document.getElementById('loginTab'),registerTab=document.getElementById('registerTab'),submitBtn=document.getElementById('submitBtn'),password=document.getElementById('password');let mode='login';
+function setMode(next){mode=next;loginTab.classList.toggle('active',mode==='login');registerTab.classList.toggle('active',mode==='register');submitBtn.textContent=mode==='login'?'SIGN IN':'CREATE ACCOUNT';password.autocomplete=mode==='login'?'current-password':'new-password';document.getElementById('passwordHint').textContent=mode==='login'?'Enter your password.':'Use at least 10 characters. Never reuse a password from another account.';message.textContent=''}
+loginTab.onclick=()=>setMode('login');registerTab.onclick=()=>setMode('register');
+async function checkSession(){try{const r=await fetch('/api/auth/me');const j=await r.json();if(j.authenticated){document.getElementById('authCard').style.display='none';document.getElementById('signedCard').style.display='block';document.getElementById('welcome').textContent='Hello, '+j.user.username+'!'}}catch{}}
+form.addEventListener('submit',async e=>{e.preventDefault();message.style.color='#9da7b8';message.textContent='Please wait...';submitBtn.disabled=true;try{const r=await fetch('/api/auth/'+mode,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({username:document.getElementById('username').value,password:password.value})});const j=await r.json();if(!r.ok)throw Error(j.error||'Account request failed.');location.href='index.html'}catch(err){message.style.color='#ff9b9b';message.textContent=err.message}finally{submitBtn.disabled=false}});
+document.getElementById('logoutBtn').onclick=async()=>{try{await fetch('/api/auth/logout',{method:'POST'});location.reload()}catch{message.textContent='Could not sign out. Try again.'}};
+checkSession();
+</script></body></html>
