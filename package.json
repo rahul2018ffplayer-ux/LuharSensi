@@ -1,8 +1,8 @@
 {
   "name": "luharsensi-ai",
-  "version": "7.0.0",
+  "version": "8.0.0",
   "private": true,
-  "description": "LuharSensi with AI phone identification and AI gaming assistant",
+  "description": "LuharSensi with AI phone identification, gaming assistant, and secure user accounts",
   "main": "server.js",
   "scripts": {
     "start": "node server.js"
@@ -11,6 +11,11 @@
     "node": ">=18"
   },
   "dependencies": {
-    "express": "^5.1.0"
+    "bcryptjs": "^2.4.3",
+    "connect-pg-simple": "^10.0.0",
+    "express": "^5.1.0",
+    "express-rate-limit": "^7.5.0",
+    "express-session": "^1.18.2",
+    "pg": "^8.16.3"
   }
 }
