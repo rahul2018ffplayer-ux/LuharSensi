@@ -389,6 +389,7 @@
         <a href="index.html">Home</a>
         <a href="generator.html">Sensitivity</a>
         <a href="ai.html">AI Chat</a>
+        <a href="account.html">Account / Sign in</a>
       </div>
     </nav>
 
@@ -457,5 +458,8 @@
     </div>
 
   </div>
+<script>
+fetch("/api/auth/me").then(r=>r.json()).then(s=>{const a=document.querySelector(".navlinks a[href=\\"account.html\\"]");if(a&&s.authenticated)a.textContent="Account: "+s.user.username;}).catch(()=>{});
+</script>
 </body>
 </html>
