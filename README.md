@@ -1,65 +1,48 @@
-# LuharSensi v8 — AI tools with secure user accounts
+# LuharSensi v7 — AI phone identification
 
-## New account system
+This version removes the hardcoded phone list from the browser.
 
-- Username and password registration/sign-in.
-- Passwords are hashed with bcryptjs; plaintext passwords are never stored.
-- Login state uses server-side sessions stored in PostgreSQL.
-- Session cookies are HttpOnly, SameSite=Lax, and Secure in production.
-- AI phone identification and AI assistant endpoints require a signed-in account.
-- Login/register attempts and AI requests are rate-limited.
-- No email address is collected by this basic account system.
+## What changed
 
-## Required Render setup before deploying
-
-This update requires a persistent PostgreSQL database and two environment variables. Do not merge/deploy until these are configured.
-
-1. In the Render dashboard, create a PostgreSQL database for LuharSensi.
-2. Open the web service's **Environment** settings.
-3. Add `DATABASE_URL` using the database's **Internal Database URL** when the database and web service are in the same Render region.
-4. Add `SESSION_SECRET` with a long random value (at least 32 characters). Generate one locally with Node.js:
-
-   ```bash
-   node -e "console.log(require('crypto').randomBytes(48).toString('hex'))"
-   ```
-
-5. Keep the existing `OPENAI_API_KEY` and optional `OPENAI_MODEL` variables.
-6. Deploy the branch after these variables are set. The app creates the users table and session table automatically.
-
-Never put database URLs, session secrets, or OpenAI keys in HTML, frontend JavaScript, or GitHub.
-
-## Account rules
-
-- Username: 3–24 characters, letters/numbers/underscore.
-- Password: at least 10 characters, maximum 72 UTF-8 bytes.
-- Users should choose a unique password and never share it.
-- This basic version does not include password reset or email verification.
+- Users can type phone names naturally, including spelling variations.
+- The browser sends the phone name to `/api/identify-phone`.
+- The server asks the AI to identify the exact model.
+- Low-confidence/unknown models are rejected instead of receiving random settings.
+- iPhone/iPad detection hides the Android-style DPI recommendation.
+- The AI gaming assistant is available at `/api/assistant`.
+- The OpenAI key stays on the server; it is NOT placed in `index.html`.
 
 ## Run locally
 
-Requires Node.js 18+ and PostgreSQL.
+Requires Node.js 18+.
 
 ```bash
 npm install
 ```
 
-Set environment variables before starting:
+Set your environment variable:
 
-PowerShell:
+Windows PowerShell:
 ```powershell
-$env:DATABASE_URL="postgresql://..."
-$env:SESSION_SECRET="a-long-random-secret-of-at-least-32-characters"
 $env:OPENAI_API_KEY="YOUR_KEY"
+```
+
+Optional model:
+```powershell
+$env:OPENAI_MODEL="gpt-5.6-luna"
+```
+
+Then:
+
+```bash
 npm start
 ```
 
-Open http://localhost:3000.
+Open:
+http://localhost:3000
 
-## Existing AI features
+## Important
 
-- `POST /api/identify-phone`: requires sign-in.
-- `POST /api/assistant`: requires sign-in.
-- `GET /api/auth/me`: reports the current session.
-- `POST /api/auth/register`, `POST /api/auth/login`, `POST /api/auth/logout`: account/session actions.
+The AI can identify a phone, but an AI model should not be treated as a perfect hardware-spec database. For production accuracy, the next upgrade should add a verified phone-spec API/database after the AI identifies the canonical model. That lets LuharSensi use verified refresh rate/chipset/touch/display information instead of relying on AI's remembered specs.
 
-The sensitivity values are still calculated in the browser after phone identification. AI phone identification and chat requests are sent through the server, where the OpenAI key remains private.
+Do not put `OPENAI_API_KEY` in frontend JavaScript, HTML, or a public Git repository.
